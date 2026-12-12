@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Flexbox Playground</title>
+<style>
+* { box-sizing: border-box; }
+
+:root {
+    --primary: #2563eb;
+    --dark: #172033;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --bg: #f1f5f9;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--dark);
+    background: var(--bg);
+}
+
+header {
+    background: white;
+    text-align: center;
+    padding: 25px 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+    color: var(--primary);
+    margin: 0 0 8px;
+}
+
+header p {
+    color: var(--muted);
+    margin: 0;
+}
+
+.container {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.035);
+}
+
+h2 {
+    font-size: 19px;
+    margin: 0 0 18px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+button, select, input {
+    font-family: inherit;
+    font-size: 14px;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover { opacity: .85; }
+
+.primary {
+    color: white;
+    background: var(--primary);
+}
+
+.secondary {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+}
+
+.controls {
+    display: grid;
+    gap: 15px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.field select,
+.field input[type="number"] {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+}
+
+.field input[type="color"] {
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px;
+    cursor: pointer;
+}
+
+.field small {
+    display: block;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.preview-area {
+    min-height: 390px;
+    padding: 15px;
+    background: #e2e8f0;
+    border: 1px dashed #94a3b8;
+    border-radius: 10px;
+    overflow: auto;
+}
+
+.flex-container {
+    display: flex;
+    width: 100%;
+    min-height: 350px;
+    padding: 12px;
+    background: white;
+    border: 2px dashed #94a3b8;
+    border-radius: 8px;
+    gap: 10px;
+}
+
+.flex-item {
+    min-width: 55px;
+    min-height: 55px;
+    padding: 15px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 700;
+    text-align: center;
+    background: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.flex-item:nth-child(2) { background: #7c3aed; }
+.flex-item:nth-child(3) { background: #0891b2; }
+.flex-item:nth-child(4) { background: #ea580c; }
+.flex-item:nth-child(5) { background: #16a34a; }
+.flex-item:nth-child(6) { background: #db2777; }
+
+.item-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.item-chip {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #f8fafc;
+    font-size: 13px;
+}
+
+.code-area {
+    width: 100%;
+    min-height: 185px;
+    padding: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #dbeafe;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    resize: vertical;
+}
+
+.status {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+    font-size: 13px;
+}
+
+@media(max-width: 800px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+    .preview-area {
+        min-height: 300px;
+    }
+    .flex-container {
+        min-height: 280px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>CSS Flexbox Playground</h1>
+    <p>Thử nghiệm bố cục Flexbox và tạo mã CSS trực tiếp</p>
+</header>
+
+<main class="container">
+
+<section class="card">
+    <h2>1. Quản lý phần tử</h2>
+
+    <div class="toolbar">
+        <button class="primary" id="addItem">+ Thêm phần tử</button>
+        <button class="secondary" id="removeItem">− Xóa phần tử cuối</button>
+        <button class="secondary" id="resetItems">Đặt lại</button>
+    </div>
+
+    <div class="item-list" id="itemList"></div>
+
+    <div class="workspace">
+        <div class="controls">
+
+            <div class="field">
+                <label for="direction">Flex Direction</label>
+                <select id="direction">
+                    <option value="row">row - Ngang</option>
+                    <option value="row-reverse">row-reverse - Ngang ngược</option>
+                    <option value="column">column - Dọc</option>
+                    <option value="column-reverse">column-reverse - Dọc ngược</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="justify">Justify Content</label>
+                <select id="justify">
+                    <option value="flex-start">flex-start</option>
+                    <option value="center">center</option>
+                    <option value="flex-end">flex-end</option>
+                    <option value="space-between">space-between</option>
+                    <option value="space-around">space-around</option>
+                    <option value="space-evenly">space-evenly</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="align">Align Items</label>
+                <select id="align">
+                    <option value="stretch">stretch</option>
+                    <option value="flex-start">flex-start</option>
+                    <option value="center">center</option>
+                    <option value="flex-end">flex-end</option>
+                    <option value="baseline">baseline</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="wrap">Flex Wrap</label>
+                <select id="wrap">
+                    <option value="nowrap">nowrap</option>
+                    <option value="wrap">wrap</option>
+                    <option value="wrap-reverse">wrap-reverse</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="gap">Gap (px)</label>
+                <input type="number" id="gap" min="0" max="100" value="10">
+            </div>
+
+            <div class="field">
+                <label for="itemColor">Màu phần tử</label>
+                <input type="color" id="itemColor" value="#2563eb">
+            </div>
+
+        </div>
+
+        <div>
+            <h3 style="margin-top:0">Khu vực xem trước</h3>
+            <div class="preview-area">
+                <div class="flex-container" id="flexContainer">
+                    <div class="flex-item">1</div>
+                    <div class="flex-item">2</div>
+                    <div class="flex-item">3</div>
+                </div>
+            </div>
+            <p class="status">Thay đổi các thuộc tính bên trái để xem kết quả trực tiếp.</p>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h2>2. Mã CSS được tạo</h2>
+    <textarea class="code-area" id="cssCode" readonly></textarea>
+
+    <div class="toolbar" style="margin-top:13px;margin-bottom:0">
+        <button class="primary" id="copyCode">Sao chép CSS</button>
+        <button class="secondary" id="downloadCode">Tải file CSS</button>
+    </div>
+    <p class="status" id="message"></p>
+</section>
+
+</main>
+
+<footer>
+    CSS Flexbox Playground © 2026
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const container = $("flexContainer");
+
+let itemCount = 3;
+
+function renderItems() {
+    container.innerHTML = "";
+
+    for (let i = 1; i <= itemCount; i++) {
+        const item = document.createElement("div");
+        item.className = "flex-item";
+        item.textContent = i;
+        container.appendChild(item);
+    }
+
+    updateItemList();
+    updateLayout();
+}
+
+function updateItemList() {
+    const list = $("itemList");
+    list.innerHTML = "";
+
+    for (let i = 1; i <= itemCount; i++) {
+        const chip = document.createElement("span");
+        chip.className = "item-chip";
+        chip.textContent = "Phần tử " + i;
+        list.appendChild(chip);
+    }
+}
+
+function updateLayout() {
+    const direction = $("direction").value;
+    const justify = $("justify").value;
+    const align = $("align").value;
+    const wrap = $("wrap").value;
+    const gap = Number($("gap").value);
+    const color = $("itemColor").value;
+
+    container.style.flexDirection = direction;
+    container.style.justifyContent = justify;
+    container.style.alignItems = align;
+    container.style.flexWrap = wrap;
+    container.style.gap = gap + "px";
+
+    document.querySelectorAll(".flex-item").forEach(item => {
+        item.style.backgroundColor = color;
+    });
+
+    const css = `.container {
+    display: flex;
+    flex-direction: ${direction};
+    justify-content: ${justify};
+    align-items: ${align};
+    flex-wrap: ${wrap};
+    gap: ${gap}px;
+}
+
+.item {
+    background-color: ${color};
+}`;
+
+    $("cssCode").value = css;
+}
+
+$("addItem").addEventListener("click", () => {
+    if (itemCount >= 20) {
+        $("message").textContent = "Bạn chỉ có thể thêm tối đa 20 phần tử.";
+        return;
+    }
+
+    itemCount++;
+    renderItems();
+    $("message").textContent = "";
+});
+
+$("removeItem").addEventListener("click", () => {
+    if (itemCount <= 1) {
+        $("message").textContent = "Phải giữ lại ít nhất một phần tử.";
+        return;
+    }
+
+    itemCount--;
+    renderItems();
+    $("message").textContent = "";
+});
+
+$("resetItems").addEventListener("click", () => {
+    itemCount = 3;
+
+    $("direction").value = "row";
+    $("justify").value = "flex-start";
+    $("align").value = "stretch";
+    $("wrap").value = "nowrap";
+    $("gap").value = 10;
+    $("itemColor").value = "#2563eb";
+
+    renderItems();
+    $("message").textContent = "Đã đặt lại bố cục.";
+});
+
+[
+    "direction",
+    "justify",
+    "align",
+    "wrap",
+    "gap",
+    "itemColor"
+].forEach(id => {
+    $(id).addEventListener("input", updateLayout);
+    $(id).addEventListener("change", updateLayout);
+});
+
+$("copyCode").addEventListener("click", async () => {
+    try {
+        await navigator.clipboard.writeText($("cssCode").value);
+        $("message").textContent = "Đã sao chép mã CSS thành công!";
+    } catch (error) {
+        $("cssCode").select();
+        document.execCommand("copy");
+        $("message").textContent = "Đã sao chép mã CSS!";
+    }
+});
+
+$("downloadCode").addEventListener("click", () => {
+    const blob = new Blob(
+        [$("cssCode").value],
+        { type: "text/css;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "flexbox-style.css";
+    link.click();
+
+    URL.revokeObjectURL(url);
+    $("message").textContent = "Đã tải file CSS!";
+});
+
+renderItems();
+</script>
+
+</body>
+</html>
